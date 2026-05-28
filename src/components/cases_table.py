@@ -4,6 +4,7 @@
 
 import streamlit as st
 import pandas as pd
+import altair as alt
 from typing import Dict, Any
 
 
@@ -25,12 +26,15 @@ def render_cases_tables(cases_result: Dict[str, Any]) -> None:
         chart_data = top_content[["title", "views"]].head(5).copy()
         chart_data["title_short"] = chart_data["title"].apply(lambda x: x[:8] + "..." if len(str(x)) > 8 else str(x))
 
-        # 使用 st.bar_chart 并设置水平方向
-        st.bar_chart(
-            chart_data.set_index("title_short")[["views"]],
-            use_container_width=True,
+        # 使用 altair 创建水平柱状图
+        chart = alt.Chart(chart_data).mark_bar().encode(
+            x=alt.X('views:Q', title='播放量'),
+            y=alt.Y('title_short:N', title='内容', sort='-x'),
+            tooltip=['title', 'views']
+        ).properties(
             height=300
         )
+        st.altair_chart(chart, use_container_width=True)
 
         # 数据表格
         st.dataframe(
