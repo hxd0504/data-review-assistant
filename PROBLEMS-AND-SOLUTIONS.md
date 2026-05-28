@@ -229,13 +229,15 @@
 - 测试覆盖率不足
 
 **解决方案**：
-1. 后端窗口删除 `tests/test_data_processor.py`
-2. 后端窗口修复 `src/utils.py` 的 calculate_rate 函数，增加 NaN/inf 检查
-3. 测试窗口根据接口契约重新编写测试，补足用例数
+1. 后端窗口删除 `tests/test_data_processor.py`（M-1 已完成）
+2. 后端窗口修复 `src/utils.py` 的 calculate_rate 函数，增加 NaN/inf 检查（M-2 已完成）
+3. 测试窗口根据接口契约重新编写测试，补足用例数（M-3 待测试窗口处理）
 
 **责任窗口**：后端窗口
 
-**状态**：待处理
+**状态**：已解决（M-1 和 M-2 已修复，M-3 待测试窗口）
+
+**修复提交**：`4fedfd8 fix(backend): address review findings M-1 and M-2`
 
 **相关文档**：
 - `docs/review_backend.md` — 后端审查报告
@@ -276,10 +278,65 @@ git merge backend/metrics-and-report
 
 **责任窗口**：主窗口
 
-**状态**：待处理
+**状态**：已解决（main 分支已合并后端代码，commit `8984fee`）
 
 **相关文档**：
 - `docs/review_frontend.md` — 前端三次审查报告
+
+---
+
+## [2026-05-28] 测试窗口发现测试用例严重问题
+
+**问题描述**：
+测试窗口执行测试时发现，`tests/test_metrics.py` 存在两个 P1 级别问题：
+1. 测试用例测试的是旧模块 `src.metrics`，而非应用实际使用的 `src.data_processor`
+2. 测试用例数不足（8 个 vs CLAUDE.md §7 要求的 ≥21 个）
+
+**详细分析**：
+- `tests/test_metrics.py` 从 `src.metrics` 导入 `compute_metrics` 和 `identify_cases`
+- `app.py` 从 `src.data_processor` 导入 `load_data, validate_columns, compute_metrics, identify_cases, generate_report`
+- 两个模块的接口完全不同：
+  - 旧 `compute_metrics` 返回 DataFrame，新版本返回 `{"success": bool, "metrics": dict, ...}`
+  - 旧 `identify_cases` 返回 `{"top5": list, ...}`，新版本返回 `{"success": bool, "cases": dict, ...}`
+- 新模块 `src/data_processor.py` 的实际测试覆盖率为零
+
+**影响范围**：
+- `tests/test_metrics.py` — 测试目标错误
+- 新模块（`src/data_processor.py`, `src/utils.py`, `src/mock_llm.py`）无测试覆盖
+- 无法满足 CLAUDE.md §7 的测试覆盖要求
+
+**解决方案**：
+1. 后端窗口（或测试窗口）重写测试文件，改为测试 `src/data_processor.py`
+2. 补足测试用例至 ≥21 个，覆盖全部 5 个 API 函数 + 2 个工具函数
+3. 建议同时删除或标记废弃的旧模块（`src/metrics.py`, `src/data_loader.py`, `src/report_generator.py`）
+
+**责任窗口**：后端窗口（测试文件由后端窗口创建，测试目标选择错误）
+
+**状态**：待处理
+
+**相关文档**：
+- `docs/test_report.md` — 测试报告
+- `docs/review_backend.md` — 后端审查报告（M-3 已移交测试窗口）
+
+---
+
+## [2026-05-28] src 命名空间冲突
+
+**问题描述**：
+`site-packages` 中存在 `src` 目录（cn2an 包残留），导致 Python 导入 `src` 时产生命名空间冲突。直接执行 `python -c "import src.data_processor"` 会失败，但 pytest 和 Streamlit 因路径处理不同不受影响。
+
+**影响范围**：
+- 直接 Python 脚本导入 `src` 模块失败
+- pytest 和 Streamlit 不受影响
+
+**解决方案**：
+1. 清理 `site-packages/src` 目录（cn2an 残留），或
+2. 在 `requirements.txt` 中明确依赖版本避免冲突，或
+3. 使用 `pip install -e .` 将项目安装为可编辑包
+
+**责任窗口**：后端窗口（requirements.txt 管理）
+
+**状态**：待处理
 
 ---
 
@@ -331,7 +388,7 @@ git merge backend/metrics-and-report
 | 问题类型 | 总数 | 待处理 | 处理中 | 已解决 |
 |----------|------|--------|--------|--------|
 | 接口变更 | 0 | 0 | 0 | 0 |
-| Bug 记录 | 1 | 1 | 0 | 0 |
-| 越权事件 | 1 | 1 | 0 | 0 |
-| 流程问题 | 1 | 1 | 0 | 0 |
+| Bug 记录 | 2 | 2 | 0 | 0 |
+| 越权事件 | 1 | 0 | 0 | 1 |
+| 流程问题 | 0 | 0 | 0 | 0 |
 | 技术决策 | 0 | 0 | 0 | 0 |
