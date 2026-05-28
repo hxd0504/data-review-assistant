@@ -21,11 +21,16 @@ def render_cases_tables(cases_result: Dict[str, Any]) -> None:
     st.subheader("🏆 Top 5 内容")
     top_content = cases.get("top_content", pd.DataFrame())
     if not top_content.empty:
-        # 播放量对比图
+        # 播放量对比图（水平柱状图）
         chart_data = top_content[["title", "views"]].head(5).copy()
-        chart_data["title_short"] = chart_data["title"].apply(lambda x: x[:10] + "..." if len(str(x)) > 10 else str(x))
-        chart_data = chart_data.set_index("title_short")
-        st.bar_chart(chart_data[["views"]], use_container_width=True)
+        chart_data["title_short"] = chart_data["title"].apply(lambda x: x[:8] + "..." if len(str(x)) > 8 else str(x))
+
+        # 使用 st.bar_chart 并设置水平方向
+        st.bar_chart(
+            chart_data.set_index("title_short")[["views"]],
+            use_container_width=True,
+            height=300
+        )
 
         # 数据表格
         st.dataframe(
