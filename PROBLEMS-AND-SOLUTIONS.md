@@ -306,17 +306,24 @@ git merge backend/metrics-and-report
 - 无法满足 CLAUDE.md §7 的测试覆盖要求
 
 **解决方案**：
-1. 后端窗口（或测试窗口）重写测试文件，改为测试 `src/data_processor.py`
+1. 测试窗口重写测试文件，改为测试 `src/data_processor.py`（`tests/` 归属测试窗口，见 CLAUDE.md 文件所有权表）
 2. 补足测试用例至 ≥21 个，覆盖全部 5 个 API 函数 + 2 个工具函数
 3. 建议同时删除或标记废弃的旧模块（`src/metrics.py`, `src/data_loader.py`, `src/report_generator.py`）
 
-**责任窗口**：后端窗口（测试文件由后端窗口创建，测试目标选择错误）
+**责任窗口**：测试窗口（后端窗口越权创建测试文件属 M-1 问题，已修复；测试文件的编写和修改权归属测试窗口）
 
-**状态**：待处理
+**状态**：已解决
+
+**解决方案**：
+1. 测试窗口删除 `tests/test_metrics.py`（旧文件，测试 `src.metrics`）
+2. 测试窗口新建 `tests/test_data_processor.py`，测试 `src/data_processor.py` + `src/utils.py` + `src/mock_llm.py`
+3. 测试用例从 8 个增至 38 个，覆盖全部 5 个 API 函数 + 2 个工具函数 + 1 个 mock 函数
+4. 使用 `Path(__file__).parent.parent` 构造绝对路径，避免工作目录依赖
+5. 38/38 测试全部通过
 
 **相关文档**：
-- `docs/test_report.md` — 测试报告
-- `docs/review_backend.md` — 后端审查报告（M-3 已移交测试窗口）
+- `docs/test_report.md` — 测试报告（已更新）
+- `docs/review_backend.md` — 后端审查报告（M-3 已完成）
 
 ---
 
@@ -388,7 +395,7 @@ git merge backend/metrics-and-report
 | 问题类型 | 总数 | 待处理 | 处理中 | 已解决 |
 |----------|------|--------|--------|--------|
 | 接口变更 | 0 | 0 | 0 | 0 |
-| Bug 记录 | 2 | 2 | 0 | 0 |
+| Bug 记录 | 2 | 0 | 0 | 2 |
 | 越权事件 | 1 | 0 | 0 | 1 |
 | 流程问题 | 0 | 0 | 0 | 0 |
 | 技术决策 | 0 | 0 | 0 | 0 |
