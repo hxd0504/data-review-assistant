@@ -243,6 +243,46 @@
 
 ---
 
+## [2026-05-28] 前端三次审查发现后端文件仍未合并
+
+**问题描述**：
+前端 Review 窗口三次审查发现，虽然用户报告"页面测试成功"，但实际检查 `frontend/streamlit-ui` 分支，`src/data_processor.py`、`src/utils.py`、`src/mock_llm.py` 文件仍然不存在。
+
+**验证结果**：
+```bash
+$ ls -la src/
+data_loader.py
+metrics.py
+report_generator.py
+
+# 缺失文件
+src/data_processor.py  ❌
+src/utils.py           ❌
+src/mock_llm.py        ❌
+```
+
+**影响范围**：
+- `app.py` — 主页面代码
+- 页面无法启动（ModuleNotFoundError）
+- 所有功能不可用
+
+**解决方案**：
+主窗口执行分支合并：
+```bash
+git merge main
+# 或
+git merge backend/metrics-and-report
+```
+
+**责任窗口**：主窗口
+
+**状态**：待处理
+
+**相关文档**：
+- `docs/review_frontend.md` — 前端三次审查报告
+
+---
+
 ## 记录模板
 
 ```markdown
