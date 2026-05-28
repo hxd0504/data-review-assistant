@@ -70,7 +70,7 @@ def render_metrics_display(metrics: Dict[str, Any]) -> None:
         st.metric(
             "平均互动率",
             f"{avg_engagement:.2%}",
-            delta=f"{engagement_delta:+.2%} vs 基准",
+            delta=f"{engagement_delta:+.2%} 对比基准",
             delta_color="normal" if engagement_delta >= 0 else "inverse"
         )
     with col3:
@@ -79,7 +79,7 @@ def render_metrics_display(metrics: Dict[str, Any]) -> None:
         st.metric(
             "平均转化率",
             f"{avg_conversion:.2%}",
-            delta=f"{conversion_delta:+.2%} vs 基准",
+            delta=f"{conversion_delta:+.2%} 对比基准",
             delta_color="normal" if conversion_delta >= 0 else "inverse"
         )
     with col4:
