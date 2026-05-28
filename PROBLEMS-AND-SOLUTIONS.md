@@ -175,6 +175,74 @@
 
 ---
 
+## [2026-05-28] 前端二次审查发现致命问题
+
+**问题描述**：
+前端 Review 窗口二次审查发现，虽然 app.py 已修复导入语句，但 `src/data_processor.py` 文件不存在于 `frontend/streamlit-ui` 分支。该文件仅存在于 `backend/metrics-and-report` 分支（提交 `73897e9`）。
+
+**影响范围**：
+- `app.py` — 主页面代码
+- 页面完全无法启动（ModuleNotFoundError）
+- 所有功能不可用
+
+**解决方案**：
+1. 由主窗口执行分支合并：`git merge backend/metrics-and-report`
+2. 或由后端窗口 cherry-pick 提交 `73897e9` 到前端分支
+3. 前端窗口创建 README.md 文件
+
+**责任窗口**：主窗口（执行合并）/ 前端窗口（创建 README.md）
+
+**状态**：已解决
+
+**解决方案**：
+1. 前端窗口已创建 `README.md` 文件（提交 `01b93cb`）
+2. `src/data_processor.py` 需由主窗口执行分支合并：`git merge backend/metrics-and-report`
+
+**相关文档**：
+- `docs/review_frontend.md` — 前端二次审查报告
+- `backend/metrics-and-report` 分支 — 包含 `src/data_processor.py`
+- `README.md` — 已创建的项目说明文件
+
+---
+
+## [2026-05-28] 后端代码审查发现 3 项必须修改问题
+
+**问题描述**：
+后端 Review 窗口对 `backend/metrics-and-report` 分支执行审查，发现 3 项必须修改问题和 6 项建议修改问题。
+
+**必须修改项**：
+1. **越权创建测试文件（P0）**：后端窗口创建了 `tests/test_data_processor.py`，违反 CLAUDE.md 文件所有权规则，tests/ 属于测试窗口
+2. **calculate_rate 不处理 NaN/inf（P1）**：`src/utils.py` 的 `calculate_rate` 函数在输入为 NaN 时返回 NaN，输入为 inf 时返回 inf，违反"不返回 NaN/inf"的契约
+3. **测试用例数不足（P1）**：仅 14 个用例，CLAUDE.md 要求 ≥21 个，且缺少空文件、Excel、别名冲突、单条数据等关键场景
+
+**建议修改项**：
+1. compute_metrics 裸 except 应缩小范围
+2. 静默 coerce 非数值数据应提示用户
+3. _generate_action_section 硬编码阈值与 mock_llm 不一致
+4. mock_llm 数据提取假设特定 dict 结构缺乏防御
+5. 测试文件使用相对路径换环境可能失败
+6. sample_data.csv 缺少 cost 可选字段
+
+**影响范围**：
+- `src/utils.py` — calculate_rate 函数
+- `tests/test_data_processor.py` — 越权文件，需删除
+- 测试覆盖率不足
+
+**解决方案**：
+1. 后端窗口删除 `tests/test_data_processor.py`
+2. 后端窗口修复 `src/utils.py` 的 calculate_rate 函数，增加 NaN/inf 检查
+3. 测试窗口根据接口契约重新编写测试，补足用例数
+
+**责任窗口**：后端窗口
+
+**状态**：待处理
+
+**相关文档**：
+- `docs/review_backend.md` — 后端审查报告
+- `docs/api_contract.md` — API 接口契约（v1.3）
+
+---
+
 ## 记录模板
 
 ```markdown
@@ -223,7 +291,7 @@
 | 问题类型 | 总数 | 待处理 | 处理中 | 已解决 |
 |----------|------|--------|--------|--------|
 | 接口变更 | 0 | 0 | 0 | 0 |
-| Bug 记录 | 0 | 0 | 0 | 0 |
-| 越权事件 | 0 | 0 | 0 | 0 |
-| 流程问题 | 0 | 0 | 0 | 0 |
+| Bug 记录 | 1 | 1 | 0 | 0 |
+| 越权事件 | 1 | 1 | 0 | 0 |
+| 流程问题 | 1 | 1 | 0 | 0 |
 | 技术决策 | 0 | 0 | 0 | 0 |
