@@ -136,6 +136,99 @@
 
 ---
 
+## [2026-05-28] 前端审查发现严重问题
+
+**问题描述**：
+前端 Review 窗口对 `frontend/streamlit-ui` 分支执行审查，发现 3 个严重问题和 2 个中等问题：
+
+**严重问题**：
+1. **导入模块错误**：app.py 从 `src.metrics` 和 `src.report_generator` 导入函数，违反 `api_contract.md` 规定应从 `src.data_processor` 导入
+2. **包含复杂指标算法**：app.py 第 98-168 行手动计算大量指标，违反"app.py 只负责页面与调用"的职责边界
+3. **接口返回值处理错误**：app.py 未按 `api_contract.md` 规定的字典格式处理返回值
+
+**中等问题**：
+1. **click_rate 字段不存在**：`sample_data.csv` 中没有 `clicks` 字段，但代码中引用了 `click_rate`
+2. **缺少 README.md**：项目根目录没有 README 文件
+
+**影响范围**：
+- `app.py` — 主页面代码
+- 页面无法正常运行，会导致崩溃
+- 无法进入测试窗口
+
+**解决方案**：
+1. 修改 `app.py` 第 7-9 行，从 `src.data_processor` 导入所有函数
+2. 删除 `app.py` 第 98-168 行的手动计算代码，直接使用 `compute_metrics` 返回的 metrics 字典
+3. 修改 `app.py`，按 `api_contract.md` 处理接口返回值
+4. 移除 `click_rate` 相关代码或与产品经理确认是否需要
+5. 创建 `README.md` 文件
+
+**责任窗口**：前端窗口
+
+**状态**：待处理
+
+**相关文档**：
+- `docs/review_frontend.md` — 前端审查报告
+- `docs/api_contract.md` — API 接口契约（v1.3）
+
+---
+
+## [2026-05-28] 后端窗口实现数据处理模块
+
+**问题描述**：
+后端窗口需要按照 api_contract.md v1.3 和 requirement.md 实现数据处理模块，包括数据加载、字段校验、指标计算、案例识别、报告生成等功能。
+
+**影响范围**：
+- `src/data_processor.py` - 核心数据处理模块
+- `src/utils.py` - 工具函数模块
+- `src/mock_llm.py` - Mock LLM 模块
+- `data/sample_data.csv` - 示例数据
+- `tests/test_data_processor.py` - 测试文件
+- `requirements.txt` - 后端依赖
+
+**解决方案**：
+1. 创建 `src/data_processor.py`，实现所有接口函数：
+   - `load_data(file_or_path)`: 支持 CSV/Excel，返回 dict
+   - `validate_columns(df)`: 字段别名映射，返回 dict
+   - `compute_metrics(df)`: 计算指标汇总，返回 dict
+   - `identify_cases(df)`: 案例识别，返回 dict
+   - `generate_report(summary, cases)`: 报告生成，返回 dict
+
+2. 创建 `src/utils.py`，实现工具函数：
+   - `calculate_rate(numerator, denominator)`: 安全除法
+   - `format_number(value, format_type)`: 数字格式化
+
+3. 创建 `src/mock_llm.py`，实现 Mock AI 分析：
+   - `generate_analysis(analysis_type, data)`: 生成模拟分析文本
+
+4. 创建 `data/sample_data.csv`，包含 10 条示例数据
+
+5. 创建 `tests/test_data_processor.py`，包含 14 个测试用例
+
+**遇到的问题**：
+1. Bash heredoc 中的单引号冲突问题
+2. 测试用例逻辑错误（文件不存在 vs 格式不支持）
+3. Windows 终端中文乱码问题
+
+**问题详情和解决方案**：
+- 问题 1：使用 Write 工具替代 Bash heredoc 创建 Python 文件
+- 问题 2：修改测试用例，先创建临时 .txt 文件再测试
+- 问题 3：终端显示问题，不影响实际功能
+
+**责任窗口**：后端窗口
+
+**状态**：已解决
+
+**相关文档**：
+- `src/data_processor.py` - 核心数据处理模块
+- `src/utils.py` - 工具函数模块
+- `src/mock_llm.py` - Mock LLM 模块
+- `data/sample_data.csv` - 示例数据
+- `tests/test_data_processor.py` - 测试文件
+- `docs/api_contract.md` - API 接口契约（v1.3）
+- `docs/requirement.md` - 需求文档
+
+---
+
 ## 记录模板
 
 ```markdown
