@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# 开发文档（不上传）
+CLAUDE.md
+PROBLEMS-AND-SOLUTIONS.md
+docs/interview_guide.md
+docs/task_backend.md
+docs/task_frontend.md
+docs/review_backend.md
+docs/review_frontend.md
