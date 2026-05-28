@@ -21,30 +21,34 @@ def main():
         layout="wide"
     )
 
-    # 页面标题
-    st.title("📊 数据号效果复盘助手 MVP")
-    st.markdown("---")
+    # 侧边栏：上传组件
+    with st.sidebar:
+        st.title("📊 数据号效果复盘助手")
+        st.markdown("---")
 
-    # 项目说明
-    with st.expander("📋 项目说明", expanded=False):
-        st.markdown("""
-        **数据号效果复盘助手 MVP** 是一个基于 Streamlit 的数据分析工具，用于帮助用户快速分析内容数据并生成复盘报告。
+        # 项目说明
+        with st.expander("📋 项目说明", expanded=False):
+            st.markdown("""
+            **数据号效果复盘助手 MVP** 是一个基于 Streamlit 的数据分析工具，用于帮助用户快速分析内容数据并生成复盘报告。
 
-        **主要功能：**
-        - 支持上传 CSV/Excel 数据文件
-        - 自动计算核心指标（播放量、互动率、转化率等）
-        - 识别 Top/Bottom 内容和特殊案例
-        - 生成 AI 复盘报告
+            **主要功能：**
+            - 支持上传 CSV/Excel 数据文件
+            - 自动计算核心指标（播放量、互动率、转化率等）
+            - 识别 Top/Bottom 内容和特殊案例
+            - 生成 AI 复盘报告
 
-        **使用方法：**
-        1. 上传数据文件或点击"加载示例数据"
-        2. 系统自动分析数据并展示结果
-        3. 查看 AI 生成的复盘报告
-        """)
+            **使用方法：**
+            1. 上传数据文件或点击"加载示例数据"
+            2. 系统自动分析数据并展示结果
+            3. 查看 AI 生成的复盘报告
+            """)
 
-    # 文件上传组件
-    uploaded_file, use_sample = render_file_uploader()
+        st.markdown("---")
 
+        # 文件上传组件
+        uploaded_file, use_sample = render_file_uploader()
+
+    # 主区域：数据展示
     # Step 1: 数据加载
     if uploaded_file is not None:
         load_result = load_data(uploaded_file)
@@ -61,10 +65,8 @@ def main():
     st.success(f"✅ 数据加载成功，共 {load_result.get('rows', len(df))} 条记录")
 
     # 数据预览
-    st.subheader("👀 数据预览")
-    st.dataframe(df.head(10), use_container_width=True)
-
-    st.markdown("---")
+    with st.expander("👀 数据预览", expanded=False):
+        st.dataframe(df.head(10), use_container_width=True)
 
     # Step 2: 字段校验
     validate_result = validate_columns(df)
@@ -73,7 +75,6 @@ def main():
         return
 
     df = validate_result.get("df", df)
-    st.success(validate_result.get("message", "字段校验通过"))
 
     # 提示缺失的可选字段
     missing_optional = validate_result.get("missing_optional", [])
