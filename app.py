@@ -49,6 +49,8 @@ def main():
         uploaded_file, use_sample = render_file_uploader()
 
     # 主区域：数据展示
+    st.info("📌 当前为模拟数据演示，真实落地时可替换为公司后台导出的 CSV/Excel。")
+
     # Step 1: 数据加载
     if uploaded_file is not None:
         load_result = load_data(uploaded_file)

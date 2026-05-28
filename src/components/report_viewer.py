@@ -31,9 +31,11 @@ def render_report_viewer(report_result: Dict[str, Any]) -> None:
     sections = _parse_report_sections(report)
 
     # 使用容器展示报告
+    expanded_sections = {"数据概览", "异常样本分析", "优化建议", "下一步行动"}
     with st.container():
         for section_title, section_content in sections:
-            with st.expander(section_title, expanded=False):
+            is_expanded = section_title in expanded_sections
+            with st.expander(section_title, expanded=is_expanded):
                 st.markdown(section_content)
 
     # 下载按钮区域

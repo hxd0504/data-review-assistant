@@ -73,19 +73,27 @@ streamlit run app.py
 
 ```
 Streamlit/
-├── app.py                    # Streamlit 主页面
+├── app.py                          # Streamlit 主页面
 ├── src/
-│   ├── data_processor.py    # 数据处理模块
-│   ├── utils.py             # 工具函数
-│   └── mock_llm.py          # Mock AI 模块
+│   ├── data_processor.py          # 数据处理模块（加载、校验、指标、案例、报告）
+│   ├── utils.py                   # 工具函数（安全除零、数字格式化）
+│   ├── mock_llm.py                # Mock AI 模块（模板填充生成分析）
+│   └── components/
+│       ├── __init__.py
+│       ├── file_uploader.py       # 文件上传组件
+│       ├── metrics_display.py     # 指标展示组件
+│       ├── cases_table.py         # 案例表格组件
+│       └── report_viewer.py       # 报告展示组件
 ├── data/
-│   └── sample_data.csv      # 示例数据
+│   └── sample_data.csv            # 示例数据（模拟数据）
 ├── docs/
-│   ├── requirement.md       # 需求文档
-│   └── api_contract.md      # API 接口契约
-├── requirements.txt         # 依赖包
-└── README.md               # 本文件
+│   ├── requirement.md             # 需求文档
+│   └── api_contract.md            # API 接口契约
+├── requirements.txt               # 依赖包
+└── README.md                      # 本文件
 ```
+
+> **说明**：当前数据为模拟数据，MVP 阶段不接平台 API。后续可接入公司后台导出数据或平台 API。
 
 ## 技术栈
 

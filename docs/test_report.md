@@ -1,11 +1,11 @@
 # 测试报告
 
 ## 测试时间
-2026-05-28 10:00（更新）
+2026-05-28 11:10（更新 — 数据变更后回归测试）
 
 ## 当前分支/commit
 - 分支：`main`
-- 最新 commit：`8984fee Merge branch 'backend/metrics-and-report'`
+- 最新 commit：`a270134 data: change sample_data.csv to game/effect account content`
 - Python：3.13.9
 - 依赖：全部已安装（streamlit, pandas, numpy, openpyxl, pytest）
 
@@ -13,7 +13,7 @@
 
 ## 测试结论：✅ 通过（附 P2 建议项）
 
-全部 38 个测试用例通过，覆盖 5 个核心 API 函数 + utils + mock_llm，满足 CLAUDE.md §7 要求（≥21）。后端功能正常，前端页面可启动。
+全部 38 个测试用例通过，覆盖 5 个核心 API 函数 + utils + mock_llm，满足 CLAUDE.md §7 要求（≥21）。后端功能正常，前端页面可启动。数据变更（游戏/效果号内容）后回归测试全部通过。
 
 ---
 
@@ -101,6 +101,22 @@
 | AI 复盘报告展示 | ✅ 通过 | `render_report_viewer(report_result)` |
 | 缺字段错误提示 | ✅ 通过 | `st.error(validate_result["message"])` |
 | 空数据不崩溃 | ✅ 通过 | 有空值检查逻辑 |
+
+---
+
+## 5.1 数据变更回归测试
+
+`sample_data.csv` 已从 AI/办公内容变更为游戏/效果号内容，新增 `tags`、`platform` 可选字段。
+
+| 测试项 | 结果 | 说明 |
+|--------|------|------|
+| 新数据加载 | ✅ 通过 | 10 行，11 列 |
+| 字段校验 | ✅ 通过 | 7 必填字段完整，`missing_optional=['cost']` |
+| 新可选字段（tags, platform） | ✅ 通过 | 不影响核心流程 |
+| 指标计算 | ✅ 通过 | 总播放量=155,000，互动率=3.13%，转化率=0.08% |
+| 案例识别 | ✅ 通过 | top=5, hi_lo=2, lo_hi=1 |
+| 报告生成 | ✅ 通过 | 1560 字符，6 章节完整 |
+| 全量测试回归 | ✅ 通过 | 38/38 全部通过 |
 
 ---
 
