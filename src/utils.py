@@ -2,23 +2,36 @@
 工具函数模块
 """
 
+import math
 from typing import Union
 
 
 def calculate_rate(numerator: float, denominator: float) -> float:
     """
-    安全计算比率，处理除零情况
+    安全计算比率，处理除零、NaN、inf 情况
 
     Args:
         numerator: 分子
         denominator: 分母
 
     Returns:
-        float: 计算结果，除零时返回 0.0
+        float: 计算结果，异常时返回 0.0
     """
+    # 处理 NaN 输入
+    if math.isnan(numerator) or math.isnan(denominator):
+        return 0.0
+
+    # 处理除零
     if denominator == 0:
         return 0.0
-    return numerator / denominator
+
+    result = numerator / denominator
+
+    # 处理结果为 NaN 或 inf
+    if math.isnan(result) or math.isinf(result):
+        return 0.0
+
+    return result
 
 
 def format_number(value: Union[int, float], format_type: str) -> str:
