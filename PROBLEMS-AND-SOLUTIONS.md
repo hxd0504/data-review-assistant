@@ -136,6 +136,45 @@
 
 ---
 
+## [2026-05-28] 前端审查发现严重问题
+
+**问题描述**：
+前端 Review 窗口对 `frontend/streamlit-ui` 分支执行审查，发现 3 个严重问题和 2 个中等问题：
+
+**严重问题**：
+1. **导入模块错误**：app.py 从 `src.metrics` 和 `src.report_generator` 导入函数，违反 `api_contract.md` 规定应从 `src.data_processor` 导入
+2. **包含复杂指标算法**：app.py 第 98-168 行手动计算大量指标，违反"app.py 只负责页面与调用"的职责边界
+3. **接口返回值处理错误**：app.py 未按 `api_contract.md` 规定的字典格式处理返回值
+
+**中等问题**：
+1. **click_rate 字段不存在**：`sample_data.csv` 中没有 `clicks` 字段，但代码中引用了 `click_rate`
+2. **缺少 README.md**：项目根目录没有 README 文件
+
+**影响范围**：
+- `app.py` — 主页面代码
+- 页面无法正常运行，会导致崩溃
+- 无法进入测试窗口
+
+**解决方案**：
+1. 修改 `app.py` 第 7 行，从 `src.data_processor` 导入所有函数
+2. 删除 `app.py` 第 98-168 行的手动计算代码，直接使用 `compute_metrics` 返回的 metrics 字典
+3. 修改 `app.py`，按 `api_contract.md` 处理接口返回值
+4. 移除 `click_rate` 相关代码或与产品经理确认是否需要
+5. 创建 `README.md` 文件
+
+**责任窗口**：前端窗口
+
+**状态**：已解决
+
+**修复提交**：`4be7c36 fix: 修复前端审查发现的问题`
+
+**相关文档**：
+- `docs/review_frontend.md` — 前端审查报告
+- `docs/api_contract.md` — API 接口契约（v1.3）
+- `app.py` — 已修复的主页面
+
+---
+
 ## 记录模板
 
 ```markdown
