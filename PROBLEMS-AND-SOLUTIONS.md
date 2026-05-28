@@ -164,11 +164,22 @@
 
 **责任窗口**：前端窗口
 
-**状态**：待处理
+**状态**：已解决
+
+**修复提交**：`41e8985 fix: 修复 app.py 导入和职责边界问题`
+
+**解决方案**：
+1. 修改 `app.py` 第 6 行，从 `src.data_processor` 导入所有函数（load_data, validate_columns, compute_metrics, identify_cases, generate_report）
+2. 删除 `app.py` 第 94-165 行的手动计算代码，直接使用 `compute_metrics` 返回的 metrics 字典
+3. 修改 `app.py`，按 `api_contract.md` 处理接口返回值，使用字典格式（`{"success": bool, ...}`）
+4. 移除 `click_rate` 相关代码（MVP 阶段不需要）
+5. 创建 `README.md` 文件（提交 `01b93cb`）
 
 **相关文档**：
 - `docs/review_frontend.md` — 前端审查报告
 - `docs/api_contract.md` — API 接口契约（v1.3）
+- `app.py` — 已修复的主页面
+- `README.md` — 已创建的项目说明文件
 
 ---
 
